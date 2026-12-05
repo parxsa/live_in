@@ -20,19 +20,17 @@ const dims = (a: Artwork) => {
 /** Side-wall pieces are scaled down a little so big canvases don't swallow the wall. */
 function sideSize(a: Artwork) {
   const { h, w } = dims(a);
-  const s = Math.min(1, 300 / (Math.max(h, w) * PX_PER_CM));
+  const s = Math.min(1, 230 / (Math.max(h, w) * PX_PER_CM));
   return { w: w * PX_PER_CM * s, h: h * PX_PER_CM * s };
 }
 
 function Wall({ side, pieces }: { side: "left" | "right"; pieces: Artwork[] }) {
   // Pieces are listed nearest-the-back-corner first.
-  let cursor = 70;
-  const placed = pieces.map((a) => {
+  const placed = pieces.reduce<{ a: Artwork; w: number; h: number; at: number }[]>((list, a) => {
     const { w, h } = sideSize(a);
-    const at = cursor;
-    cursor += w + 60;
-    return { a, w, h, at };
-  });
+    const prev = list[list.length - 1];
+    return [...list, { a, w, h, at: prev ? prev.at + prev.w + 60 : 70 }];
+  }, []);
   const style =
     side === "left"
       ? { left: -DEPTH, width: DEPTH, transformOrigin: "right center", transform: "rotateY(90deg)" }

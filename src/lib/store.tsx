@@ -52,7 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     signIn: (u) =>
       setS((p) => ({
         ...p,
-        user: { name: u.name || p.user?.name || u.email.split("@")[0], email: u.email, phone: u.phone, tier: "Insider", points: p.user?.points ?? 120 },
+        user: { name: u.name || p.user?.name || u.email.split("@")[0], email: u.email, phone: u.phone, tier: "Insider", points: p.user?.points ?? 80 },
       })),
     signOut: () => setS((p) => ({ ...p, user: null })),
     placeOrder: (o) => {

@@ -322,3 +322,48 @@ export const BLURBS: Record<string, string> = {
   "green-field": "A young wheat field in spring, rippling under a sky full of cloud.",
   "the-port-of-saint-tropez": "Sailing boats at rest in the harbour, painted in small dabs of pure colour.",
 };
+
+export type Curator = { slug: string; name: string; role: string; kind: string; month: string; blurb: string; picks: string[]; color: string };
+export const curators: Curator[] = [
+  { slug: "meera-kulkarni", name: "Meera Kulkarni", kind: "Guest curator", role: "Artist", month: "December 2026", blurb: "Expert picks from the curator of CSMVS, Mumbai", color: "#9ab3eb",
+    picks: ["blue-horse-i", "sunflowers", "two-tahitian-women", "starry-night-over-the-rhone", "wheat-field-with-cypresses"] },
+  { slug: "arjun-dalvi", name: "Arjun Dalvi", kind: "live_in Insider", role: "Designer", month: "November 2026", blurb: "Four pieces for rooms that get the evening light.", color: "#c7e53d",
+    picks: ["starry-night-over-the-rhone", "green-field", "wheat-field-with-cypresses", "the-port-of-saint-tropez"] },
+  { slug: "tara-menon", name: "Tara Menon", kind: "Guest curator", role: "Art Influencer", month: "October 2026", blurb: "Cosy, moody picks for the first cold evenings.", color: "#f1aee0",
+    picks: ["cafe-terrace-at-night", "water-lilies", "the-dream", "the-yellow-house"] },
+];
+export const getCurator = (slug: string) => curators.find((c) => c.slug === slug);
+
+// Sample rental history used for the collection and For you screens (from the prototype).
+export type HistoryStatus = "Living with now" | "Kept" | "Swapped" | "Returned";
+export const HISTORY: { slug: string; when: string; status: HistoryStatus; since: string }[] = [
+  { slug: "two-tahitian-women", when: "August to November", status: "Living with now", since: "August" },
+  { slug: "wheat-field-with-cypresses", when: "January to December", status: "Kept", since: "January" },
+  { slug: "water-lilies", when: "October to December", status: "Returned", since: "October" },
+  { slug: "starry-night-over-the-rhone", when: "July", status: "Swapped", since: "July" },
+  { slug: "composition-vii", when: "April", status: "Returned", since: "April" },
+];
+
+// "Stories behind the work" for a rented piece. Two Tahitian Women's are from the prototype.
+export type Story = { title: string; month: number; teaser: string; body: string; facts?: [string, string][]; note?: [string, string] };
+export function storiesFor(slug: string): Story[] {
+  const a = getArtwork(slug)!;
+  if (slug === "two-tahitian-women") {
+    return [
+      { title: "Why he left Paris", month: 1, teaser: "Gauguin left for Tahiti in search of a life he felt Europe had lost.",
+        body: "Money was tight and city life wore on him. Gauguin went looking for a simpler life that he felt Europe had lost, far from urban France.",
+        facts: [["1891", "First sails from France to Tahiti."], ["1893", "Returns to Paris with the Tahiti work."], ["1895", "Goes back to Tahiti, this time for good."], ["1899", "Paints Two Tahitian Women."]],
+        note: ["Before you picture paradise", "French colonial rule had already changed the Tahiti he found. Much of what he painted was his own idealised version of it."] },
+      { title: "The two women", month: 2, teaser: "Who sat for the painting and how it was made.",
+        body: "Two women stand close against a dappled yellow and green ground. One holds a tray of red mango blossoms.",
+        facts: [["Painted", "1899"], ["Medium", "Oil on canvas"], ["Size", "94 × 72 cm"]],
+        note: ["You can find them again", "The same two figures appear in Faa Iheihe (1898) and Rupe Rupe (1899). Museums today also question how freely Gauguin shaped images of Indigenous women."] },
+      { title: "Unlocks soon!", month: 3, teaser: "Keep renting to read the next story.", body: "" },
+    ];
+  }
+  return [
+    { title: `How ${a.artist.split(" ").pop()} painted it`, month: 1, teaser: BLURBS[slug], body: `${BLURBS[slug]} ${a.artist} painted it in ${a.madeIn}, in ${a.year}.`, facts: [["Painted", a.year], ["Medium", a.medium], ["Size", a.size]] },
+    { title: "Where it hung before", month: 2, teaser: "The rooms and walls it has lived on.", body: "" },
+    { title: "Unlocks soon!", month: 3, teaser: "Keep renting to read the next story.", body: "" },
+  ];
+}

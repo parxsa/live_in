@@ -5,9 +5,9 @@ import { useStore } from "@/lib/store";
 import { BagIcon, HeartIcon, Logomark } from "./icons";
 
 const NAV = [
-  { href: "/browse", label: "Browse art", match: ["/browse", "/art", "/scan", "/galleries"] },
-  { href: "/hotlist", label: "The hotlist", match: ["/hotlist", "/curators"] },
-  { href: "/how-it-works", label: "How it works", match: ["/how-it-works"] },
+  { href: "/browse", label: "Browse art", match: ["/browse", "/art", "/scan", "/ar", "/galleries"], color: "bg-orange" },
+  { href: "/hotlist", label: "The hotlist", match: ["/hotlist", "/curators"], color: "bg-olive" },
+  { href: "/how-it-works", label: "How it works", match: ["/how-it-works"], color: "bg-pink" },
 ];
 
 export function Header() {
@@ -21,7 +21,7 @@ export function Header() {
           const active = n.match.some((m) => path.startsWith(m));
           return (
             <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-[14px] font-medium tracking-[-0.01em] transition-colors ${active ? "bg-orange" : "hover:bg-black/5"}`}>
+              className={`rounded-full px-4 py-2 text-[14px] font-medium tracking-[-0.01em] transition-colors ${active ? n.color : "hover:bg-black/5"}`}>
               {n.label}
             </Link>
           );
@@ -54,9 +54,25 @@ export function Header() {
 
 // Footer colour changes per section in the prototype.
 function footerTheme(path: string) {
-  if (/^\/art\/[^/]+\/details/.test(path) || path.startsWith("/cart") || path.startsWith("/checkout")) return { bg: "bg-hot", logo: "text-navy" };
+  if (/^\/art\/[^/]+\/details/.test(path)) return { bg: "bg-hot", logo: "text-navy" };
+  if (path.startsWith("/cart") || path.startsWith("/checkout/payment")) return { bg: "bg-orange", logo: "text-[#273287]" };
+  if (path.startsWith("/checkout/delivery")) return { bg: "bg-navy", logo: "text-pink" };
+  if (path.startsWith("/checkout/confirmed")) return { bg: "bg-[#0f4a42]", logo: "text-pink" };
+  if (path.startsWith("/quiz")) return { bg: "bg-pink", logo: "text-[#0f4a42]" };
+  if (path.startsWith("/for-you")) return { bg: "bg-[#e00a0f]", logo: "text-pink" };
+  if (path.startsWith("/track")) return { bg: "bg-pink", logo: "text-[#0f4a42]" };
+  if (path.startsWith("/book-visit")) return { bg: "bg-[#e00a0f]", logo: "text-pink" };
+  if (/^\/collection\/[^/]+\/(decide|return|swap)/.test(path)) return { bg: "bg-red", logo: "text-[#4a1200]" };
+  if (/^\/collection\/[^/]+\/buy/.test(path)) return { bg: "bg-orange", logo: "text-[#273287]" };
+  if (path.startsWith("/collection")) return { bg: "bg-hot", logo: "text-navy" };
+  if (path.startsWith("/wishlist")) return { bg: "bg-sky", logo: "text-navy" };
+  if (path.startsWith("/tiers")) return { bg: "bg-lime", logo: "text-navy" };
+  if (path.startsWith("/account")) return { bg: "bg-[#0f4a42]", logo: "text-pink" };
+  if (path.startsWith("/how-it-works")) return { bg: "bg-pink", logo: "text-[#0f4a42]" };
   if (path.startsWith("/art/")) return { bg: "bg-olive", logo: "text-navy" };
-  if (path.startsWith("/hotlist") || path.startsWith("/curators")) return { bg: "bg-navy", logo: "text-[#e0e0e0]" };
+  if (path.startsWith("/hotlist")) return { bg: "bg-[#0f4a42]", logo: "text-white" };
+  if (path.startsWith("/curators")) return { bg: "bg-red", logo: "text-[#4a1200]" };
+  if (path.startsWith("/galleries")) return { bg: "bg-[#273287]", logo: "text-sky" };
   return { bg: "bg-navy", logo: "text-[#e0e0e0]" };
 }
 
@@ -69,13 +85,14 @@ const FOOTER = [
 export function Footer() {
   const path = usePathname();
   const t = footerTheme(path);
+  if (["/signup", "/verify", "/login"].includes(path)) return null; // full-bleed auth screens
   return (
-    <footer className={`${t.bg} flex flex-col gap-12 px-5 pb-10 pt-16 text-white md:px-10`}>
+    <footer className={`${t.bg} flex flex-col gap-12 px-5 pb-10 pt-16 md:px-10 ${["bg-pink", "bg-lime", "bg-sky", "bg-orange"].includes(t.bg) ? "text-black" : "text-white"}`}>
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <Link href="/" className={t.logo}><Logomark className="h-[160px] w-[156px] md:h-[216px] md:w-[210px]" /></Link>
         <p className="w-[320px] text-[22px] font-medium leading-[1.3] tracking-[-0.02em]">No pressure. No commitments. Just you and your piece.</p>
       </div>
-      <div className="h-px w-full bg-white/25" />
+      <div className="h-px w-full bg-current opacity-25" />
       <div className="flex flex-wrap gap-x-20 gap-y-8">
         {FOOTER.map((col) => (
           <div key={col.title} className="flex flex-col gap-[10px]">

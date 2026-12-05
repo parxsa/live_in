@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { type Artwork, inr } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { HeartIcon } from "./icons";
+import { Modal } from "./Modal";
 
 type BtnProps = { href?: string; variant?: "black" | "outline" | "olive" | "white" | "pink"; size?: "sm" | "md" | "lg"; className?: string; children: ReactNode } & Omit<ComponentProps<"button">, "className">;
 
@@ -78,7 +79,7 @@ export function ArtCard({ art, imageHeight = 360, cta = true }: { art: Artwork; 
                 Rent now
               </Link>
             ) : (
-              <Button size="sm" variant="outline" className="!px-5 !py-[9px]" href={`/wishlist?remind=${art.slug}`}>Remind me</Button>
+              <RemindButton art={art} />
             )}
             <div className="flex-1" />
             <WishlistButton slug={art.slug} />
@@ -86,5 +87,19 @@ export function ArtCard({ art, imageHeight = 360, cta = true }: { art: Artwork; 
         )}
       </div>
     </div>
+  );
+}
+
+/** "Remind me" for a piece that is out on rent: saves it to the wishlist and confirms in a modal. */
+export function RemindButton({ art }: { art: Artwork }) {
+  const { wishlist, toggleWishlist } = useStore();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" className="!px-5 !py-[9px]" onClick={() => { if (!wishlist.includes(art.slug)) toggleWishlist(art.slug); setOpen(true); }}>Remind me</Button>
+      <Modal open={open} onClose={() => setOpen(false)} eyebrow="REMINDER SET" title="We will tell you.">
+        <p>{art.title} is currently rented. We will let you know by email and in the app the moment it comes back.</p>
+      </Modal>
+    </>
   );
 }
